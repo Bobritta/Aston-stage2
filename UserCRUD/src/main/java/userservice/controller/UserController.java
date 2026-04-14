@@ -61,7 +61,7 @@ public class UserController {
         return userService.findAll();
     }
 
-    @PutMapping("/{id}")
+    @PutMapping
     @Operation(summary = "Обновить пользователя")
     @ResponseStatus(HttpStatus.OK)
     public UserResponseDTO update(@RequestBody @Valid UserUpdateDTO dto) {
@@ -71,7 +71,7 @@ public class UserController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Удалить пользователя по id")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) {
-        userService.deleteById(id);
+    public UserResponseDTO delete(@PathVariable long id) {
+        return userService.deleteById(id);
     }
 }

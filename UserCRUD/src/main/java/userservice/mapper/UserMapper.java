@@ -15,7 +15,6 @@ import java.time.format.DateTimeFormatter;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
 
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "id", ignore = true)

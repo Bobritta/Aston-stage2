@@ -6,11 +6,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import userservice.mapper.UserEventMapper;
 import userservice.mapper.UserMapper;
 import userservice.model.UserCreateDTO;
 import userservice.model.UserEntity;
+import userservice.model.UserEvent;
+import userservice.model.UserEventType;
 import userservice.model.UserResponseDTO;
 import userservice.model.UserUpdateDTO;
+import userservice.repository.UserEventRepository;
 import userservice.repository.UserRepository;
 
 import java.util.List;
@@ -22,7 +26,9 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final UserEventRepository userEventRepository;
     private final UserMapper userMapper;
+    private final UserEventMapper userEventMapper;
 
     @Override
     @Transactional
@@ -31,11 +37,15 @@ public class UserServiceImpl implements UserService {
 
         UserEntity userEntity = userMapper.toEntity(dto);
         UserEntity savedUser = userRepository.saveAndFlush(userEntity);
+        UserResponseDTO responseDTO = userMapper.toResponseDTO(savedUser);
+
+        UserEvent userEvent = userEventMapper.responseDTOtoEvent(UserEventType.REGISTRATION, responseDTO);
+        userEventRepository.saveAndFlush(userEvent);
 
         log.info("Пользователь успешно зарегистрирован: ID={}, Email={}",
                 savedUser.getId(), savedUser.getEmail());
 
-        return userMapper.toResponseDTO(savedUser);
+        return responseDTO;
     }
 
     @Override

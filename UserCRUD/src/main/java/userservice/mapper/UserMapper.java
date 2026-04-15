@@ -20,6 +20,7 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     UserEntity toEntity(UserCreateDTO dto);
 
+    @Mapping(target = "userId", source = "id")
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToString")
     UserResponseDTO toResponseDTO(UserEntity userEntity);
 

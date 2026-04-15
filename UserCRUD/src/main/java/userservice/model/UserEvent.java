@@ -2,6 +2,8 @@ package userservice.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,23 +25,30 @@ import java.time.Instant;
 @Builder(toBuilder = true)
 public class UserEvent {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "userEvent_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_events_id_seq")
+    @SequenceGenerator(
+            name = "user_events_id_seq",
+            sequenceName = "user_events_id_seq",
+            allocationSize = 1
+    )
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "userId")
+    @Column(name = "user_id")
     Long userId;
 
-    @Column(name = "userName", nullable = false)
+    @Column(name = "user_name", nullable = false)
     String userName;
 
     @Column(name = "email")
     String email;
 
-    @Column(name = "eventType", updatable = false, nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_type", updatable = false, nullable = false)
     UserEventType eventType;
 
-    @Column(name = "eventStatus", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_status", nullable = false)
     UserEventStatus eventStatus;
 
     @CreationTimestamp

@@ -87,8 +87,13 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с ID " + id + " не найден"));
 
         UserEntity updated = userMapper.updateEntity(dto, existingUser);
+        UserResponseDTO responseDTO = userMapper.toResponseDTO(userRepository.saveAndFlush(updated));
+
+        UserEvent userEvent = userEventMapper.responseDTOtoEvent(UserEventType.UPDATE, responseDTO);
+        userEventRepository.saveAndFlush(userEvent);
+
         log.info("Пользователь с id {} успешно обновлен", id);
-        return userMapper.toResponseDTO(userRepository.saveAndFlush(updated));
+        return responseDTO;
     }
 
     @Override
@@ -99,7 +104,11 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new EntityNotFoundException("Не найден для удаления ID " + id));
 
         userRepository.delete(user);
+        UserResponseDTO responseDTO = userMapper.toResponseDTO(user);
+        UserEvent userEvent = userEventMapper.responseDTOtoEvent(UserEventType.DELETING, responseDTO);
+        userEventRepository.saveAndFlush(userEvent);
+
         log.info("Пользователь ID {} удален", id);
-        return userMapper.toResponseDTO(user);
+        return responseDTO;
     }
 }

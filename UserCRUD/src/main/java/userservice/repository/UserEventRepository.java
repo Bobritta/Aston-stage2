@@ -14,9 +14,21 @@ import java.util.List;
 @Repository
 public interface UserEventRepository extends JpaRepository<UserEvent, Long> {
 
-    List<UserEvent> findAllByEventStatus(UserEventStatus status, Pageable pageable);
+    @Query(value = """
+        UPDATE user_events 
+        SET event_status = 'LOCKED' 
+        WHERE id IN (
+            SELECT id FROM user_events 
+            WHERE event_status = 'CREATED' 
+            ORDER BY id ASC 
+            LIMIT :limit 
+            FOR UPDATE SKIP LOCKED
+        ) RETURNING *
+        """, nativeQuery = true)
+    List<UserEvent> findAndLockEvents(@Param("limit") int limit);
 
     @Modifying
-    @Query("UPDATE UserEvent e SET e.eventStatus = :newStatus WHERE e.id IN :ids")
-    void updateStatusByIds(@Param("ids") List<Long> ids, @Param("newStatus") UserEventStatus newStatus);
+    @Query("UPDATE UserEvent e SET e.eventStatus = :newStatus WHERE e.id = :id")
+    void updateStatusById(@Param("id") Long id, @Param("newStatus") UserEventStatus newStatus);
 }
+

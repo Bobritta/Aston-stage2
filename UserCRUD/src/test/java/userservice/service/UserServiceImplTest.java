@@ -32,7 +32,7 @@ class UserServiceImplTest {
     UserRepository userRepository;
 
     @Spy
-    UserMapper userMapper = UserMapper.INSTANCE;
+    UserMapper userMapper;
 
     @InjectMocks
     UserServiceImpl userService;
@@ -58,7 +58,7 @@ class UserServiceImplTest {
 
         UserResponseDTO response = userService.findById(1L);
 
-        assertEquals(1L, response.id());
+        assertEquals(1L, response.userId());
         assertEquals("testuser", response.name());
         verify(userRepository).findById(1L);
     }
@@ -70,7 +70,7 @@ class UserServiceImplTest {
 
         UserResponseDTO response = userService.findByUsername("testuser");
 
-        assertEquals(1L, response.id());
+        assertEquals(1L, response.userId());
         assertEquals("testuser", response.name());
         verify(userRepository).findByName("testuser");
     }
@@ -82,7 +82,7 @@ class UserServiceImplTest {
 
         UserResponseDTO response = userService.findByEmail("Email@mail.ru");
 
-        assertEquals(1L, response.id());
+        assertEquals(1L, response.userId());
         assertEquals("testuser", response.name());
         verify(userRepository).findByEmail("Email@mail.ru");
     }
@@ -168,7 +168,7 @@ class UserServiceImplTest {
         assertEquals(originalCreatedAt, savedEntity.getCreatedAt(), "Дата создания должна сохраниться");
 
         assertNotNull(response);
-        assertEquals(id, response.id());
+        assertEquals(id, response.userId());
         assertEquals("newName", response.name());
         assertEquals("new@mail.ru", response.email());
         assertNotNull(response.createdAt());
@@ -192,7 +192,7 @@ class UserServiceImplTest {
 
         UserResponseDTO response = userService.deleteById(1L);
 
-        assertEquals(1L, response.id());
+        assertEquals(1L, response.userId());
         assertEquals("testuser", response.name());
         verify(userRepository).delete(entity);
     }

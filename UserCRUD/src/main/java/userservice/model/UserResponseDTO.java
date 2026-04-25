@@ -4,7 +4,7 @@ import lombok.Builder;
 
 @Builder
 public record UserResponseDTO(
-        Long id,
+        Long userId,
         String name,
         String email,
         Integer age,

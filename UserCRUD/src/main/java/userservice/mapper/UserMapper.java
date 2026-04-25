@@ -15,12 +15,12 @@ import java.time.format.DateTimeFormatter;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
 
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "id", ignore = true)
     UserEntity toEntity(UserCreateDTO dto);
 
+    @Mapping(target = "userId", source = "id")
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToString")
     UserResponseDTO toResponseDTO(UserEntity userEntity);
 

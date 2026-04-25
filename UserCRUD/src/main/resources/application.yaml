@@ -22,6 +22,16 @@ spring:
     change-log: db/changelog/db.changelog-master.xml
     enabled: true
 
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false # чтобы консъюмер не искал класс по точному пути, указанному в заголовке
+
 logging:
   file:
     path: logs

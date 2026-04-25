@@ -29,6 +29,35 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="createUserEventsTable" author="TanyaButler">
+        <preConditions onFail="HALT">
+            <not><tableExists tableName="user_events"/></not>
+        </preConditions>
+
+        <createSequence sequenceName="user_events_id_seq" startValue="1"/>
+
+        <createTable tableName="user_events">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+            <column name="user_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="event_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
 </databaseChangeLog>
 
                    

@@ -14,6 +14,7 @@ public interface UserService {
     UserResponseDTO createUser(@Valid UserCreateDTO dto);
 
     UserResponseDTO findById(@Positive long id);
+
     UserResponseDTO findByEmail(
             @NotBlank(message = "Email не может быть пустым")
             @Email(message = "Некорректный формат email")
@@ -24,7 +25,7 @@ public interface UserService {
 
     List<UserResponseDTO> findAll();
 
-    UserResponseDTO updateUser(@Valid UserUpdateDTO dto);
+    UserResponseDTO updateUser(@Positive long id, @Valid UserUpdateDTO dto);
 
     UserResponseDTO deleteById(@Positive long id);
 }

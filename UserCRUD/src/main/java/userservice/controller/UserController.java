@@ -1,6 +1,8 @@
 package userservice.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -47,18 +49,30 @@ public class UserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Получить пользователя по ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Пользователь найден"),
+            @ApiResponse(responseCode = "404", description = "Пользователь не существует")
+    })
     public EntityModel<UserResponseDTO> getById(@PathVariable long id) {
         return assembler.toModel(userService.findById(id));
     }
 
     @GetMapping("/search/email")
     @Operation(summary = "Получить пользователя по email")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Пользователь найден"),
+            @ApiResponse(responseCode = "404", description = "Пользователь не существует")
+    })
     public EntityModel<UserResponseDTO> getByEmail(@RequestParam String email) {
         return assembler.toModel(userService.findByEmail(email));
     }
 
     @GetMapping("/search/username")
     @Operation(summary = "Получить пользователя по имени")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Пользователь найден"),
+            @ApiResponse(responseCode = "404", description = "Пользователь не существует")
+    })
     public EntityModel<UserResponseDTO> getByUsername(@RequestParam String username) {
         return assembler.toModel(userService.findByUsername(username));
     }

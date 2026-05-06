@@ -1,23 +1,21 @@
 package userservice.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 
-/**
- * Данные для обновления пользователя.
- *
- * @param id id, не может быть пустым или отрицательным
- * @param name  полное имя пользователя, не может быть пустым
- * @param email адрес электронной почты, должен быть валидным форматом
- * @param age   возраст пользователя, не может быть отрицательным
- */
+@Schema(description = "Данные для обновления пользователя")
 @Builder
 public record UserUpdateDTO(
-        @Min(0) long id,
+        @Schema(description = "Полное имя", example = "Иван Иванов")
         @NotBlank String name,
+
+        @Schema(description = "Email адрес", example = "ivan@example.com")
         @Email String email,
+
+        @Schema(description = "Возраст", example = "25")
         @Min(0) Integer age) {
 
 }

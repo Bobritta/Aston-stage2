@@ -80,8 +80,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDTO updateUser(UserUpdateDTO dto) {
-        long id = dto.id();
+    public UserResponseDTO updateUser(long id, UserUpdateDTO dto) {
         log.debug("Запрос на обновление ID {}: {}", id, dto);
         UserEntity existingUser = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с ID " + id + " не найден"));

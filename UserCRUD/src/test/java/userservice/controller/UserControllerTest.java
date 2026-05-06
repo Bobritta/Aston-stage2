@@ -44,7 +44,7 @@ class UserControllerTest {
     void shouldReturnUserById() throws Exception {
         // Given
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Ivan")
                 .email("ivan@mail.com")
                 .age(25).build();
@@ -63,7 +63,7 @@ class UserControllerTest {
     void shouldReturnUserByEmail() throws Exception {
         // Given
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Ivan")
                 .email("ivan@mail.com")
                 .age(25).build();
@@ -83,7 +83,7 @@ class UserControllerTest {
     void shouldReturnUserByName() throws Exception {
         // Given
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Ivan")
                 .email("ivan@mail.com")
                 .age(25).build();
@@ -104,12 +104,12 @@ class UserControllerTest {
         // Given
         List<UserResponseDTO> users = List.of(
                 UserResponseDTO.builder()
-                        .id(1L)
+                        .userId(1L)
                         .name("Ivan")
                         .email("ivan@mail.com")
                         .age(25).build(),
                 UserResponseDTO.builder()
-                        .id(2L)
+                        .userId(2L)
                         .name("Petr")
                         .email("petr@mail.com")
                         .age(35).build());
@@ -131,7 +131,7 @@ class UserControllerTest {
         // Given
         long userId = 1L;
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Ivan")
                 .email("ivan@mail.com")
                 .age(25).build();
@@ -151,7 +151,7 @@ class UserControllerTest {
         // Given
         UserCreateDTO dto = new UserCreateDTO("Ivan", "ivan@mail.com", 66);
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Ivan")
                 .email("ivan@mail.com")
                 .age(25).build();
@@ -172,7 +172,7 @@ class UserControllerTest {
         // Given
         UserUpdateDTO updateDto = new UserUpdateDTO(1L, "Alla", "Alla@mail.tv", 50);
         UserResponseDTO response = UserResponseDTO.builder()
-                .id(1L)
+                .userId(1L)
                 .name("Alla")
                 .email("Alla@mail.tv")
                 .age(50).build();

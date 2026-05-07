@@ -1,18 +1,21 @@
 package userservice.service;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import userservice.mapper.UserEventMapper;
 import userservice.mapper.UserMapper;
 import userservice.model.UserCreateDTO;
 import userservice.model.UserEntity;
 import userservice.model.UserResponseDTO;
 import userservice.model.UserUpdateDTO;
+import userservice.repository.UserEventRepository;
 import userservice.repository.UserRepository;
 
 import java.time.Instant;
@@ -31,11 +34,19 @@ class UserServiceImplTest {
     @Mock
     UserRepository userRepository;
 
-    @Spy
-    UserMapper userMapper;
+    @Mock
+    UserEventRepository userEventRepository;
+
+    private final UserMapper userMapper = Mappers.getMapper(UserMapper.class);
+    private final UserEventMapper userEventMapper = Mappers.getMapper(UserEventMapper.class);
 
     @InjectMocks
     UserServiceImpl userService;
+
+    @BeforeEach
+    void setUp() {
+        userService = new UserServiceImpl(userRepository, userEventRepository, userMapper, userEventMapper);
+    }
 
 
     @Test
@@ -46,7 +57,6 @@ class UserServiceImplTest {
 
         UserResponseDTO response = userService.createUser(userCreateDTO);
 
-        verify(userMapper).toEntity(userCreateDTO);
         assertEquals(response.name(), userCreateDTO.name());
         verify(userRepository).saveAndFlush(any());
     }
@@ -149,13 +159,14 @@ class UserServiceImplTest {
                 .createdAt(originalCreatedAt)
                 .build();
 
-        UserUpdateDTO updateDTO = new UserUpdateDTO(id, "newName", "new@mail.ru", 30);
+        UserUpdateDTO updateDTO = UserUpdateDTO
+                .builder().name("newName").email("new@mail.ru").age(30).build();
 
         when(userRepository.findById(id)).thenReturn(Optional.of(existingEntity));
         when(userRepository.saveAndFlush(any(UserEntity.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
-        UserResponseDTO response = userService.updateUser(updateDTO);
+        UserResponseDTO response = userService.updateUser(id, updateDTO);
 
         ArgumentCaptor<UserEntity> userCaptor = ArgumentCaptor.forClass(UserEntity.class);
         verify(userRepository).saveAndFlush(userCaptor.capture());
@@ -177,11 +188,12 @@ class UserServiceImplTest {
     @Test
     void shouldThrowException_WhenUpdateUser_IfNotExists() {
         long id = 1L;
-        UserUpdateDTO updateDTO = new UserUpdateDTO(id, "newName", "Bad@mail.ru", 30);
+        UserUpdateDTO updateDTO = UserUpdateDTO
+                .builder().name("newName").email("Bad@mail.ru").age(30).build();
 
         when(userRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> userService.updateUser(updateDTO));
+        assertThrows(EntityNotFoundException.class, () -> userService.updateUser(id, updateDTO));
         verify(userRepository).findById(id);
     }
 
@@ -200,7 +212,8 @@ class UserServiceImplTest {
     @Test
     void shouldThrowException_WhenDeleteUser_IfNotExists() {
         long id = 1L;
-        UserUpdateDTO updateDTO = new UserUpdateDTO(id, "newName", "Bad@mail.ru", 30);
+        UserUpdateDTO updateDTO = UserUpdateDTO
+                .builder().name("newName").email("Bad@mail.ru").age(30).build();
 
         when(userRepository.findById(id)).thenReturn(Optional.empty());
 

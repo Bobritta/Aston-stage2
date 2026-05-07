@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import userservice.mapper.UserModelAssembler;
 import userservice.model.UserCreateDTO;
 import userservice.model.UserResponseDTO;
 import userservice.model.UserUpdateDTO;
@@ -17,12 +19,14 @@ import userservice.service.UserService;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,6 +41,9 @@ class UserControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @SpyBean
+    private UserModelAssembler assembler;
 
     //region Успешный поиск (4 кейса)
     @Test
@@ -53,7 +60,7 @@ class UserControllerTest {
         // When & Then
         mockMvc.perform(get("/api/v1/users/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.name").value("Ivan"))
                 .andExpect(jsonPath("$.email").value("ivan@mail.com"));
     }
@@ -73,7 +80,7 @@ class UserControllerTest {
         mockMvc.perform(get("/api/v1/users/search/email")
                         .param("email", "ivan@mail.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.name").value("Ivan"))
                 .andExpect(jsonPath("$.email").value("ivan@mail.com"));
     }
@@ -93,7 +100,7 @@ class UserControllerTest {
         mockMvc.perform(get("/api/v1/users/search/username")
                         .param("username", "Ivan"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.name").value("Ivan"))
                 .andExpect(jsonPath("$.email").value("ivan@mail.com"));
     }
@@ -118,9 +125,10 @@ class UserControllerTest {
         // When & Then
         mockMvc.perform(get("/api/v1/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("Ivan"))
-                .andExpect(jsonPath("$[1].name").value("Petr"));
+                .andExpect(jsonPath("$._embedded.userResponseDTOList.length()").value(2))
+                .andExpect(jsonPath("$._embedded.userResponseDTOList[0].name").value("Ivan"))
+                .andExpect(jsonPath("$._embedded.userResponseDTOList[1].name").value("Petr"))
+                .andExpect(jsonPath("$._links.self.href").exists());
     }
 //endregion
 
@@ -130,19 +138,13 @@ class UserControllerTest {
     void delete_UserExists_ReturnsNoContentWithBody() throws Exception {
         // Given
         long userId = 1L;
-        UserResponseDTO response = UserResponseDTO.builder()
-                .userId(1L)
-                .name("Ivan")
-                .email("ivan@mail.com")
-                .age(25).build();
 
         // When & Then
-        when(userService.deleteById(userId)).thenReturn(response);
+        when(userService.deleteById(userId)).thenReturn(UserResponseDTO.builder().build());
 
         mockMvc.perform(delete("/api/v1/users/{id}", userId))
                 .andExpect(status().isNoContent())
-                .andExpect(jsonPath("$.id").value(userId))
-                .andExpect(jsonPath("$.email").value("ivan@mail.com"));
+                .andExpect(content().string(""));
     }
 
     @Test
@@ -162,7 +164,7 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.email").value("ivan@mail.com"));
     }
 
@@ -170,20 +172,21 @@ class UserControllerTest {
     @DisplayName("PUT /api/v1/users - успех (HttpStatus.OK)")
     void update_UserExists_ReturnsUpdatedUser() throws Exception {
         // Given
-        UserUpdateDTO updateDto = new UserUpdateDTO(1L, "Alla", "Alla@mail.tv", 50);
+        UserUpdateDTO updateDto = UserUpdateDTO
+                .builder().name("Alla").email("Alla@mail.tv").age(50).build();
         UserResponseDTO response = UserResponseDTO.builder()
                 .userId(1L)
                 .name("Alla")
                 .email("Alla@mail.tv")
                 .age(50).build();
-        when(userService.updateUser(any(UserUpdateDTO.class))).thenReturn(response);
+        when(userService.updateUser(eq(1L), any(UserUpdateDTO.class))).thenReturn(response);
 
         // When & Then
-        mockMvc.perform(put("/api/v1/users")
+        mockMvc.perform(put("/api/v1/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.name").value("Alla"))
                 .andExpect(jsonPath("$.email").value("Alla@mail.tv"));
     }
@@ -221,12 +224,13 @@ class UserControllerTest {
     @DisplayName("PUT /api/v1/users - ошибка: пользователь не найден (404)")
     void update_UserNotFound_Returns404() throws Exception {
         // Given
-        UserUpdateDTO updateDto = new UserUpdateDTO(1L, "Alla", "Alla@mail.tv", 50);
-        when(userService.updateUser(any(UserUpdateDTO.class)))
+        UserUpdateDTO updateDto = UserUpdateDTO
+                .builder().name("Alla").email("Alla@mail.tv").age(50).build();
+        when(userService.updateUser(eq(1L), any(UserUpdateDTO.class)))
                 .thenThrow(new EntityNotFoundException("User with id 1 not found"));
 
         // When & Then
-        mockMvc.perform(put("/api/v1/users")
+        mockMvc.perform(put("/api/v1/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isNotFound());
@@ -266,9 +270,10 @@ class UserControllerTest {
     @Test
     @DisplayName("PUT — проверка ошибок валидации при обновлении")
     void shouldReturnValidationErrors_WhenUpdating() throws Exception {
-        UserUpdateDTO invalidDto = new UserUpdateDTO(1L, "", "bad-email", 10);
+        UserUpdateDTO invalidDto = UserUpdateDTO
+                .builder().name("").email("bad-email").age(10).build();
 
-        mockMvc.perform(put("/api/v1/users")
+        mockMvc.perform(put("/api/v1/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidDto)))
                 .andExpect(status().isBadRequest())
